@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Imposisi PDF</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #9b7dbf 0%, #b89fd1 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            width: 95%; 
+            max-width: 1200px; /* Bisa disesuaikan, 1200px cukup ideal untuk desktop */
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #9b7dbf 0%, #7d5d9f 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+        }
+
+        .content {
+            display: flex;
+            flex-direction: column;
+            align-items: center; /* Tambahkan baris ini */
+            gap: 20px;
+            padding: 30px;
+            flex: 1;
+        }
+
+.sidebar {
+            width: 100%;
+            max-width: 600px; /* Tambahkan baris ini sebagai batas lebar elemen form */
+        }
+
+        .main {
+            display: none;
+        }
+
+        .section {
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #7d5d9f;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid #9b7dbf;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 6px;
+            color: #333;
+        }
+
+        input[type="file"],
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 13px;
+            font-family: inherit;
+        }
+
+        input[type="file"]::file-selector-button {
+            background: #9b7dbf;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-right: 10px;
+            font-weight: 500;
+        }
+
+        input[type="file"]::file-selector-button:hover {
+            background: #7d5d9f;
+        }
+
+        .radio-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .radio-item {
+            display: flex;
+            align-items: center;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .radio-item:hover {
+            background: #f9f7fd;
+        }
+
+        .radio-item input[type="radio"] {
+            width: auto;
+            margin-right: 10px;
+            cursor: pointer;
+            accent-color: #9b7dbf;
+        }
+
+        .radio-label {
+            flex: 1;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .radio-desc {
+            display: block;
+            font-size: 12px;
+            color: #666;
+            margin-top: 4px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+        }
+
+        .btn-process {
+            background: linear-gradient(135deg, #9b7dbf 0%, #7d5d9f 100%);
+            color: white;
+        }
+
+        .btn-process:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(155, 125, 191, 0.3);
+        }
+
+        .btn-process:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-download {
+            background: #11998e;
+            color: white;
+            display: none;
+        }
+
+        .btn-download:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(17, 153, 142, 0.3);
+            background: #0d7a6f;
+        }
+
+        .status {
+            padding: 12px;
+            border-radius: 6px;
+            margin-top: 10px;
+            font-size: 13px;
+            display: none;
+        }
+
+        .status.info {
+            background: #e3f2fd;
+            color: #1565c0;
+            display: block;
+        }
+
+        .status.success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            display: block;
+        }
+
+        .status.error {
+            background: #ffebee;
+            color: #c62828;
+            display: block;
+        }
+
+        .footer {
+            background: #f9f7fd;
+            padding: 20px 30px;
+            text-align: center;
+            font-size: 13px;
+            color: #7d5d9f;
+            border-top: 1px solid #e8dff0;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal-box {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: popIn 0.25s ease;
+        }
+
+        @keyframes popIn {
+            from {
+                transform: scale(0.85);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        .modal-box .modal-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+
+        .modal-box h2 {
+            font-size: 18px;
+            color: #2e7d32;
+            margin-bottom: 10px;
+        }
+
+        .modal-box p {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.5;
+            margin-bottom: 20px;
+        }
+
+        .modal-box .manual-download-link {
+            color: #7d5d9f;
+            font-weight: 600;
+            text-decoration: underline;
+            cursor: pointer;
+        }
+
+        .modal-box .btn-ok {
+            background: linear-gradient(135deg, #9b7dbf 0%, #7d5d9f 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .modal-box .btn-ok:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(155, 125, 191, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📄 Imposisi PDF</h1>
+        </div>
+
+        <div class="content">
+            <!-- SIDEBAR: KONTROL -->
+            <div class="sidebar">
+                <div class="section">
+                    <div class="section-title">Upload PDF</div>
+                    <div class="form-group">
+                        <input type="file" id="pdfInput" accept=".pdf" />
+                        <div class="status info" id="uploadStatus" style="display: none;"></div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <div class="section-title">Mode</div>
+                    <div class="radio-group">
+                        <label class="radio-item">
+                            <input type="radio" name="mode" value="booklet" checked />
+                            <span class="radio-label">
+                                Booklet
+                                <span class="radio-desc">Depan: 4-1, Belakang: 2-3</span>
+                            </span>
+                        </label>
+                        <label class="radio-item">
+                            <input type="radio" name="mode" value="grid4" />
+                            <span class="radio-label">
+                                Grid 4-Up
+                                <span class="radio-desc">Step & repeat per halaman</span>
+                            </span>
+                        </label>
+                    </div>
+                </div>
+
+                <button class="btn-process" id="processBtn" disabled>
+                    Proses & Unduh
+                </button>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            Made With ❤️ for Kezia Yunita Santoso
+        </div>
+    </div>
+
+    <!-- POPUP SUKSES -->
+    <div class="modal-overlay" id="successModal">
+        <div class="modal-box">
+            <div class="modal-icon">✅</div>
+            <h2>Sukses!</h2>
+            <p id="modalMessage">
+                File PDF anda telah selesai dilayout, unduhan akan dimulai dalam <span id="countdownNum">3</span> detik...
+            </p>
+            <button class="btn-ok" id="modalOkBtn">Oke👍🏻</button>
+        </div>
+    </div>
+
+    <script>
+        const pdfInput = document.getElementById('pdfInput');
+        const processBtn = document.getElementById('processBtn');
+        const uploadStatus = document.getElementById('uploadStatus');
+        const modeRadios = document.querySelectorAll('input[name="mode"]');
+
+        let pdfDoc = null;
+
+        // PDF.js worker setup
+        pdfjsLib.GlobalWorkerOptions.workerSrc = 
+            'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+        // Handle PDF upload
+        pdfInput.addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            try {
+                uploadStatus.textContent = '⏳ Membaca PDF...';
+                uploadStatus.classList.remove('error');
+                uploadStatus.classList.add('info');
+
+                const arrayBuffer = await file.arrayBuffer();
+                pdfDoc = await pdfjsLib.getDocument({ data: arrayBuffer }).promise;
+
+                uploadStatus.textContent = `✅ PDF berhasil dimuat (${pdfDoc.numPages} halaman)`;
+                uploadStatus.classList.remove('info');
+                uploadStatus.classList.add('success');
+
+                processBtn.disabled = false;
+            } catch (err) {
+                console.error(err);
+                uploadStatus.textContent = '❌ Error membaca PDF: ' + err.message;
+                uploadStatus.classList.remove('success');
+                uploadStatus.classList.add('error');
+                processBtn.disabled = true;
+            }
+        });
+
+        // Process & download
+        let currentFileName = 'fileunggahan';
+        let generatedPdfRef = null;
+        let countdownInterval = null;
+
+        const successModal = document.getElementById('successModal');
+        const countdownNum = document.getElementById('countdownNum');
+        const modalMessage = document.getElementById('modalMessage');
+        const modalOkBtn = document.getElementById('modalOkBtn');
+
+        modalOkBtn.addEventListener('click', () => {
+            successModal.classList.remove('active');
+            if (countdownInterval) clearInterval(countdownInterval);
+        });
+
+        function startDownloadCountdown() {
+            let secondsLeft = 3;
+            countdownNum.textContent = secondsLeft;
+            modalMessage.innerHTML = `File PDF anda telah selesai dilayout, unduhan akan dimulai dalam <span id="countdownNum">${secondsLeft}</span> detik...`;
+            successModal.classList.add('active');
+
+            countdownInterval = setInterval(() => {
+                secondsLeft--;
+                const numSpan = document.getElementById('countdownNum');
+                if (numSpan) numSpan.textContent = secondsLeft;
+
+                if (secondsLeft <= 0) {
+                    clearInterval(countdownInterval);
+                    triggerDownload();
+
+                    modalMessage.innerHTML = `Jika unduhan tidak dimulai, <span class="manual-download-link" id="manualDownloadLink">klik di sini</span>.`;
+                    const manualLink = document.getElementById('manualDownloadLink');
+                    if (manualLink) {
+                        manualLink.addEventListener('click', triggerDownload);
+                    }
+                }
+            }, 1000);
+        }
+
+        function triggerDownload() {
+            if (generatedPdfRef && currentFileName) {
+                generatedPdfRef.save(currentFileName);
+            }
+        }
+
+        processBtn.addEventListener('click', async () => {
+            if (!pdfDoc) return;
+
+            try {
+                processBtn.disabled = true;
+                processBtn.textContent = '⏳ Memproses...';
+
+                const mode = document.querySelector('input[name="mode"]:checked').value;
+                const generatedPdf = await createImpositionPdf(mode);
+
+                processBtn.disabled = false;
+                processBtn.textContent = 'Proses & Unduh';
+
+                // Set filename based on uploaded file name
+                const originalName = pdfInput.files[0].name.replace(/\.pdf$/i, '');
+                const modeSuffix = mode === 'booklet' ? 'Booklet' : '4up';
+                currentFileName = `${originalName}_Imposed_${modeSuffix}.pdf`;
+                generatedPdfRef = generatedPdf;
+
+                // Show success popup with countdown, then auto download
+                startDownloadCountdown();
+
+            } catch (err) {
+                console.error(err);
+                processBtn.disabled = false;
+                processBtn.textContent = 'Proses & Unduh';
+                uploadStatus.textContent = '❌ Error: ' + err.message;
+                uploadStatus.classList.remove('success');
+                uploadStatus.classList.add('error');
+            }
+        });
+
+        // Mode change listener
+        modeRadios.forEach(radio => {
+            radio.addEventListener('change', () => {
+                uploadStatus.textContent = '';
+                uploadStatus.style.display = 'none';
+            });
+        });
+
+        // Create imposition PDF
+        async function createImpositionPdf(mode) {
+            const numPages = pdfDoc.numPages;
+            const TARGET_WIDTH = 100;   // mm (10cm)
+            const TARGET_HEIGHT = 140;  // mm (14cm)
+            const CORNER_MARK_LEN = 5;  // mm
+            const A4_WIDTH = 210;       // mm
+            const A4_HEIGHT = 297;      // mm
+
+            const jsPDF = window.jspdf.jsPDF;
+            const pdf = new jsPDF({
+                orientation: 'portrait',
+                unit: 'mm',
+                format: 'a4',
+                compress: true
+            });
+
+            // Delete the default blank page created by jsPDF
+            pdf.deletePage(1);
+
+            // Pre-render all pages to images
+            const pageImages = [];
+            for (let i = 0; i < numPages; i++) {
+                const page = await pdfDoc.getPage(i + 1);
+                const viewport = page.getViewport({ scale: 2 });
+                const canvas = document.createElement('canvas');
+                const context = canvas.getContext('2d');
+                canvas.width = viewport.width;
+                canvas.height = viewport.height;
+                context.fillStyle = '#fff';
+                context.fillRect(0, 0, canvas.width, canvas.height);
+                await page.render({ canvasContext: context, viewport }).promise;
+                pageImages.push(canvas.toDataURL('image/jpeg', 0.9));
+            }
+
+            // Hitung starting position untuk center
+            // Layout 2x2: width = 200mm, height = 280mm
+            const layoutWidth = TARGET_WIDTH * 2;
+            const layoutHeight = TARGET_HEIGHT * 2;
+            const startX = (A4_WIDTH - layoutWidth) / 2;
+            const startY = (A4_HEIGHT - layoutHeight) / 2;
+
+            if (mode === 'booklet') {
+                // Booklet: 
+                // Depan: 4 1 / 4 1 (last, first, last, first)
+                // Belakang: 2 3 / 2 3 (second, second-to-last, second, second-to-last)
+
+if (mode === 'booklet') {
+                // Booklet Layout (Saddle Stitch)
+                
+                // 1. Genapkan total halaman agar menjadi kelipatan 4
+                const totalBookletPages = Math.ceil(numPages / 4) * 4;
+                const totalSheets = totalBookletPages / 4;
+
+                // 2. Looping per lembar (Sheet)
+                for (let s = 0; s < totalSheets; s++) {
+                    // Hitung indeks halaman untuk lembar saat ini
+                    const frontLeftIdx = totalBookletPages - 1 - (2 * s);
+                    const frontRightIdx = 0 + (2 * s);
+                    const backLeftIdx = 1 + (2 * s);
+                    const backRightIdx = totalBookletPages - 2 - (2 * s);
+
+                    const x1 = startX;
+                    const x2 = startX + TARGET_WIDTH;
+                    const y1 = startY;
+                    const y2 = startY + TARGET_HEIGHT;
+
+                    // ================= HALAMAN DEPAN =================
+                    pdf.addPage();
+                    
+                    // Top row
+                    if (frontLeftIdx < numPages) pdf.addImage(pageImages[frontLeftIdx], 'JPEG', x1, y1, TARGET_WIDTH, TARGET_HEIGHT);
+                    if (frontRightIdx < numPages) pdf.addImage(pageImages[frontRightIdx], 'JPEG', x2, y1, TARGET_WIDTH, TARGET_HEIGHT);
+                    drawCornerMarksBooklet(pdf, x1, y1, TARGET_WIDTH, TARGET_HEIGHT, CORNER_MARK_LEN, 'tl');
+                    drawCornerMarksBooklet(pdf, x2, y1, TARGET_WIDTH, TARGET_HEIGHT, CORNER_MARK_LEN, 'tr');
+
+                    // Bottom row (Duplikasi untuk cetak 2-Up)
+                    if (frontLeftIdx < numPages) pdf.addImage(pageImages[frontLeftIdx], 'JPEG', x1, y2, TARGET_WIDTH, TARGET_HEIGHT);
+                    if (frontRightIdx < numPages) pdf.addImage(pageImages[frontRightIdx], 'JPEG', x2, y2, TARGET_WIDTH, TARGET_HEIGHT);
+                    drawCornerMarksBooklet(pdf, x1, y2, TARGET_WIDTH, TARGET_HEIGHT, CORNER_MARK_LEN, 'bl');
+                    drawCornerMarksBooklet(pdf, x2, y2, TARGET_WIDTH, TARGET_HEIGHT, CORNER_MARK_LEN, 'br');
+
+
+                    // ================= HALAMAN BELAKANG =================
+                    pdf.addPage();
+                    
+                    // Top row
+                    if (backLeftIdx < numPages) pdf.addImage(pageImages[backLeftIdx], 'JPEG', x1, y1, TARGET_WIDTH, TARGET_HEIGHT);
+                    if (backRightIdx < numPages) pdf.addImage(pageImages[backRightIdx], 'JPEG', x2, y1, TARGET_WIDTH, TARGET_HEIGHT);
+                    drawCornerMarksBooklet(pdf, x1, y1, TARGET_WIDTH, TARGET_HEIGHT, CORNER_MARK_LEN, 'tl');
+                    drawCornerMarksBooklet(pdf, x2, y1, TARGET_WIDTH, TARGET_HEIGHT, CORNER_MARK_LEN, 'tr');
+
+                    // Bottom row (Duplikasi untuk cetak 2-Up)
+                    if (backLeftIdx < numPages) pdf.addImage(pageImages[backLeftIdx], 'JPEG', x1, y2, TARGET_WIDTH, TARGET_HEIGHT);
+                    if (backRightIdx < numPages) pdf.addImage(pageImages[backRightIdx], 'JPEG', x2, y2, TARGET_WIDTH, TARGET_HEIGHT);
+                    drawCornerMarksBooklet(pdf, x1, y2, TARGET_WIDTH, TARGET_HEIGHT, CORNER_MARK_LEN, 'bl');
+                    drawCornerMarksBooklet(pdf, x2, y2, TARGET_WIDTH, TARGET_HEIGHT, CORNER_MARK_LEN, 'br');
+                }
+
+            }
+            } else if (mode === 'grid4') {
+                // Grid 4-Up: Step and repeat
+                // Page 1: 1 1 / 1 1
+                // Page 2: 2 2 / 2 2
+                // etc
+
+                for (let pageIdx = 0; pageIdx < numPages; pageIdx++) {
+                    pdf.addPage();
+                    const x1 = startX;
+                    const x2 = startX + TARGET_WIDTH;
+                    const y1 = startY;
+                    const y2 = startY + TARGET_HEIGHT;
+
+                    // 2x2 grid dengan page yang sama
+                    pdf.addImage(pageImages[pageIdx], 'JPEG', x1, y1, TARGET_WIDTH, TARGET_HEIGHT);
+                    pdf.addImage(pageImages[pageIdx], 'JPEG', x2, y1, TARGET_WIDTH, TARGET_HEIGHT);
+                    pdf.addImage(pageImages[pageIdx], 'JPEG', x1, y2, TARGET_WIDTH, TARGET_HEIGHT);
+                    pdf.addImage(pageImages[pageIdx], 'JPEG', x2, y2, TARGET_WIDTH, TARGET_HEIGHT);
+
+                    // Corner marks untuk setiap
+                    drawCornerMarks(pdf, x1, y1, TARGET_WIDTH, TARGET_HEIGHT, CORNER_MARK_LEN);
+                    drawCornerMarks(pdf, x2, y1, TARGET_WIDTH, TARGET_HEIGHT, CORNER_MARK_LEN);
+                    drawCornerMarks(pdf, x1, y2, TARGET_WIDTH, TARGET_HEIGHT, CORNER_MARK_LEN);
+                    drawCornerMarks(pdf, x2, y2, TARGET_WIDTH, TARGET_HEIGHT, CORNER_MARK_LEN);
+                }
+            }
+
+            return pdf;
+        }
+
+        // Draw corner marks (inside L-shaped)
+        function drawCornerMarks(pdf, x, y, width, height, markLen) {
+            pdf.setDrawColor(0);
+            pdf.setLineWidth(0.3);
+
+            // Top-left (inside)
+            pdf.line(x + markLen, y, x, y);
+            pdf.line(x, y, x, y + markLen);
+
+            // Top-right (inside)
+            pdf.line(x + width - markLen, y, x + width, y);
+            pdf.line(x + width, y, x + width, y + markLen);
+
+            // Bottom-left (inside)
+            pdf.line(x, y + height, x, y + height - markLen);
+            pdf.line(x, y + height, x + markLen, y + height);
+
+            // Bottom-right (inside)
+            pdf.line(x + width, y + height, x + width, y + height - markLen);
+            pdf.line(x + width, y + height, x + width - markLen, y + height);
+        }
+
+        // Draw corner marks for booklet mode: outer corners + marks along the vertical center line
+        // (between left/right columns), but NOT along the horizontal center line (between top/bottom rows)
+        // position: 'tl', 'tr', 'bl', 'br'
+        function drawCornerMarksBooklet(pdf, x, y, width, height, markLen, position) {
+            pdf.setDrawColor(0);
+            pdf.setLineWidth(0.3);
+
+            const isLeft = position === 'tl' || position === 'bl';
+
+            if (isLeft) {
+                // Outer-left edge corners (top-left, bottom-left)
+                pdf.line(x + markLen, y, x, y);
+                pdf.line(x, y, x, y + markLen);
+                pdf.line(x, y + height, x, y + height - markLen);
+                pdf.line(x, y + height, x + markLen, y + height);
+
+                // Inner edge (vertical center line) - horizontal ticks only
+                pdf.line(x + width - markLen, y, x + width, y);
+                pdf.line(x + width - markLen, y + height, x + width, y + height);
+            } else {
+                // Outer-right edge corners (top-right, bottom-right)
+                pdf.line(x + width - markLen, y, x + width, y);
+                pdf.line(x + width, y, x + width, y + markLen);
+                pdf.line(x + width, y + height, x + width, y + height - markLen);
+                pdf.line(x + width, y + height, x + width - markLen, y + height);
+
+                // Inner edge (vertical center line) - horizontal ticks only
+                pdf.line(x, y, x + markLen, y);
+                pdf.line(x, y + height, x + markLen, y + height);
+            }
+        }
+
+
+        // Mode change listener
+        modeRadios.forEach(radio => {
+            radio.addEventListener('change', () => {
+                uploadStatus.textContent = '';
+                uploadStatus.style.display = 'none';
+            });
+        });
+    </script>
+</body>
+</html>
